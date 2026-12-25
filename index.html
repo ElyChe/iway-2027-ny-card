@@ -1,0 +1,1343 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:,">
+  <title>i’way 2027 · Сборка писем</title>
+  <style>
+    :root {
+      --ink: #1b1b1b;
+      --body: #333333;
+      --place: #a3262e;
+      --muted: rgba(0, 0, 0, 0.34);
+      --chip-bg: rgba(0, 0, 0, 0.036);
+      --chip-bg-hover: rgba(0, 0, 0, 0.085);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 16px;
+      right: 20px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      opacity: 0.84;
+      transition: opacity 0.18s ease;
+    }
+    .topbar:hover,
+    .topbar:focus-within { opacity: 1; }
+    .topbar button {
+      border: 0;
+      background: transparent;
+      color: rgba(0, 0, 0, 0.5);
+      font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0.02em;
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .topbar button:hover {
+      background: rgba(0, 0, 0, 0.055);
+      color: rgba(0, 0, 0, 0.88);
+    }
+    .topbar button[aria-pressed="true"] {
+      background: rgba(0, 0, 0, 0.085);
+      color: #141414;
+      font-weight: 600;
+    }
+    .topbar .sep {
+      width: 1px;
+      height: 16px;
+      background: rgba(0, 0, 0, 0.09);
+      margin: 0 3px;
+      flex: 0 0 auto;
+    }
+    .topbar .icon-btn {
+      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .topbar .width-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .email {
+      width: 680px;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 64px 0 96px;
+      background: #ffffff;
+      transition: width 0.2s ease, padding 0.2s ease, margin 0.2s ease;
+    }
+    .email.mobile {
+      width: 375px;
+      margin: 70px auto 80px;
+      padding: 28px 18px 56px;
+      border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07), 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+
+    .slot {
+      position: relative;
+      width: 100%;
+    }
+    .slot-inner {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--chip-bg);
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.44;
+      transition: opacity 0.16s ease, background 0.16s ease, color 0.16s ease;
+      user-select: none;
+    }
+    .nav-btn.prev { left: -52px; }
+    .nav-btn.next { right: -52px; }
+    .email.mobile .nav-btn.prev { left: -56px; }
+    .email.mobile .nav-btn.next { right: -56px; }
+    .slot:hover .nav-btn,
+    .slot:focus-within .nav-btn,
+    .nav-btn:focus-visible {
+      opacity: 1;
+      color: rgba(0, 0, 0, 0.68);
+    }
+    .nav-btn:hover {
+      background: var(--chip-bg-hover);
+      color: rgba(0, 0, 0, 0.94);
+    }
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .code-tag {
+      position: absolute;
+      top: -16px;
+      right: 0;
+      font: 400 10.5px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: rgba(0, 0, 0, 0.42);
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.92);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      white-space: nowrap;
+    }
+    .slot:hover .code-tag,
+    .slot:focus-within .code-tag { opacity: 1; }
+
+    .slot-subject {
+      margin: 0 auto 28px;
+      padding: 6px 0;
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.45;
+      color: rgba(0, 0, 0, 0.5);
+    }
+    .slot-subject .subj-label {
+      color: rgba(0, 0, 0, 0.32);
+      margin-right: 2px;
+    }
+    .slot-subject .code-tag {
+      top: 50%;
+      transform: translateY(-50%);
+      right: 4px;
+    }
+    .email.mobile .slot-subject {
+      margin-bottom: 20px;
+      font-size: 12px;
+    }
+    .email.mobile .slot-subject .code-tag {
+      top: -18px;
+      transform: none;
+      right: 0;
+    }
+
+    .p-greeting {
+      max-width: 540px;
+      margin: 0 auto 24px;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      line-height: 1.5;
+      color: #222222;
+      text-wrap: balance;
+    }
+
+    .email img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      user-select: none;
+    }
+    .p-headline {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto 24px !important;
+    }
+    .p-cover { width: 100%; }
+
+    .slot-bridge {
+      margin: 34px auto 0;
+      padding: 6px 0;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 18px;
+      line-height: 1.52;
+      color: #222222;
+      text-wrap: balance;
+    }
+    .email.mobile .slot-bridge {
+      margin-top: 24px;
+      font-size: 16px;
+    }
+
+    .stories {
+      margin-top: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 72px;
+    }
+    .email.mobile .stories {
+      margin-top: 42px;
+      gap: 50px;
+    }
+    .story-block {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .story-tools {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+    .story-block:hover .story-tools,
+    .story-block:focus-within .story-tools { opacity: 1; }
+    .story-tools button {
+      border: 0;
+      background: transparent;
+      color: rgba(0, 0, 0, 0.52);
+      font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 5px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .story-tools button:hover:not(:disabled) {
+      background: rgba(0, 0, 0, 0.065);
+      color: #111111;
+    }
+    .story-tools button.hide-btn:hover {
+      background: rgba(163, 38, 46, 0.09);
+      color: #8f1d24;
+    }
+    .story-tools button:disabled {
+      opacity: 0.28;
+      cursor: default;
+    }
+    .story-tools .t-sep {
+      width: 1px;
+      height: 12px;
+      background: rgba(0, 0, 0, 0.08);
+      margin: 0 2px;
+    }
+    .hidden-tray {
+      max-width: 560px;
+      margin: 40px auto 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fafafa;
+      border: 1px dashed rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.52);
+    }
+    .hidden-tray button {
+      border: 1px solid rgba(0, 0, 0, 0.11);
+      background: #ffffff;
+      color: #222222;
+      font: 500 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 6px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .hidden-tray button:hover {
+      border-color: var(--place);
+      color: var(--place);
+    }
+    .hidden-tray button.restore-all {
+      border-color: rgba(0, 0, 0, 0.22);
+      font-weight: 600;
+    }
+    .stories-empty {
+      max-width: 480px;
+      margin: 24px auto 0;
+      text-align: center;
+      color: rgba(0, 0, 0, 0.48);
+      font-size: 14px;
+    }
+
+    .story-img { width: 100%; }
+    .story-copy {
+      width: 100%;
+      max-width: 560px;
+      margin: 16px auto 0;
+      text-align: center;
+      padding: 0 10px;
+    }
+    .email.mobile .story-copy { margin-top: 12px; padding: 0; }
+    .place {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: var(--place);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .place .flag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 21px;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      transform: translateY(-0.5px);
+    }
+    .place .place-name {
+      display: inline-block;
+      line-height: 1;
+    }
+    .story-copy h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+    .email.mobile .story-copy h2 { font-size: 20px; margin-bottom: 8px; }
+    .story-copy p {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 16.5px;
+      line-height: 1.56;
+      color: var(--body);
+      text-wrap: balance;
+    }
+    .email.mobile .story-copy p { font-size: 15.5px; }
+
+    .slot-wish {
+      margin: 78px auto 34px;
+      padding: 8px 0;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 19px;
+      line-height: 1.52;
+      color: #222222;
+      text-wrap: balance;
+    }
+    .email.mobile .slot-wish { margin: 56px auto 26px; font-size: 17px; }
+
+    .p-closing {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .closing-fallback {
+      max-width: 520px;
+      margin: 6px auto 0;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 36px;
+      line-height: 1.15;
+      color: #c81e14;
+      letter-spacing: -0.01em;
+    }
+    .p-logo {
+      width: 148px;
+      margin: 28px auto 0 !important;
+    }
+    .email.mobile .p-logo { width: 120px; margin-top: 22px !important; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 510px;
+      max-width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.09);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.11);
+      overflow: hidden;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+    }
+    .modal-head strong { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      background: #fafafa;
+      flex: 1;
+    }
+    .modal-btn {
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: #ffffff;
+      color: #1b1b1b;
+      font: 500 13px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .modal-btn:hover { background: #f2f2f2; }
+    .modal-btn.primary {
+      background: #1b1b1b;
+      border-color: #1b1b1b;
+      color: #ffffff;
+    }
+    .modal-btn.primary:hover { background: #333333; }
+    .export-summary {
+      font-size: 12.5px;
+      color: rgba(0, 0, 0, 0.56);
+      line-height: 1.48;
+      margin: 0 0 14px;
+    }
+    .export-summary strong { color: var(--ink); font-weight: 600; }
+    .export-actions { display: flex; flex-direction: column; gap: 8px; }
+    .export-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .export-actions .modal-btn { padding: 11px 14px; font-weight: 600; width: 100%; }
+    .export-status {
+      font-size: 12px;
+      color: #1f7a3d;
+      min-height: 0;
+      text-align: center;
+    }
+    .export-status:not(:empty) { margin-top: 10px; }
+    .export-opts {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 11.5px; font-weight: 600; color: rgba(0, 0, 0, 0.62); }
+    .field input[type="text"] {
+      width: 100%;
+      border: 1px solid rgba(0, 0, 0, 0.13);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: 400 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    .modal-hint {
+      font-size: 11.5px;
+      color: rgba(0, 0, 0, 0.48);
+      line-height: 1.42;
+      word-break: break-word;
+    }
+    .modal-hint code {
+      font: 400 11px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #222222;
+      background: rgba(0, 0, 0, 0.05);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .toggle-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #222222;
+      cursor: pointer;
+    }
+    .toggle-line input { width: 15px; height: 15px; accent-color: var(--place); }
+    .web-links {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(0, 0, 0, 0.07);
+    }
+    .web-links-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.62);
+      margin: 0 0 8px;
+    }
+    .web-links-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .web-links-grid a {
+      display: block;
+      text-decoration: none;
+      font-size: 12px;
+      color: #1b1b1b;
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      padding: 7px 10px;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .web-links-grid a:hover {
+      border-color: var(--place);
+      color: var(--place);
+    }
+
+    @media (max-width: 820px) {
+      .email, .email.mobile {
+        width: 100%;
+        max-width: 680px;
+        margin: 0 auto;
+        padding: 72px 16px 64px;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .slot-subject, .slot-bridge, .slot-wish { padding-left: 34px; padding-right: 34px; }
+      .nav-btn, .email.mobile .nav-btn { width: 30px; height: 30px; opacity: 0.72; }
+      .nav-btn.prev, .email.mobile .nav-btn.prev { left: 0; }
+      .nav-btn.next, .email.mobile .nav-btn.next { right: 0; }
+      .code-tag { display: none; }
+      .story-copy { padding: 0; }
+      .p-logo { width: 124px; margin-top: 22px !important; }
+    }
+    @media (max-width: 760px) {
+      .topbar {
+        top: 10px;
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        max-width: calc(100vw - 14px);
+        padding: 3px;
+        gap: 1px;
+        opacity: 0.95;
+      }
+      .topbar button { font-size: 11px; padding: 6px 7px; }
+      .topbar .width-group, .topbar .width-sep { display: none; }
+      .topbar .sep { height: 14px; margin: 0 2px; }
+      .web-links-grid { grid-template-columns: 1fr; }
+    }
+    @media (hover: none) { .story-tools { opacity: 0.78; } }
+  </style>
+</head>
+<body>
+  <div class="topbar" role="toolbar" aria-label="Управление сборкой писем">
+    <button type="button" data-lang="ru" aria-pressed="true">RU</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" data-occasion="xmas-ny" aria-pressed="true">С Рождеством</button>
+    <button type="button" data-occasion="just-ny" aria-pressed="false">Только НГ</button>
+    <span class="sep width-sep" aria-hidden="true"></span>
+    <span class="width-group" aria-label="Ширина предпросмотра">
+      <button type="button" data-viewport="desktop" aria-pressed="true" title="Ширина письма 680 px">680</button>
+      <button type="button" data-viewport="mobile" aria-pressed="false" title="Мобильный вид 375 px">375</button>
+    </span>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" id="btn-export" class="icon-btn" title="Выгрузка Email HTML, .html, .eml и ссылки">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 2.5v7.5M5 7l3 3 3-3M2.5 11.5v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-1.5"/>
+      </svg>
+      <span>Экспорт</span>
+    </button>
+    <button type="button" id="btn-reset" class="icon-btn" title="Сбросить настройки" aria-label="Сбросить настройки">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6"/>
+        <path d="M3 2.5V6h3.5"/>
+      </svg>
+    </button>
+  </div>
+
+  <main class="email" id="email-sheet"></main>
+
+  <div class="modal-backdrop" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="export-title">Экспорт письма</strong>
+        <button type="button" class="modal-btn" id="btn-close-export">Закрыть</button>
+      </div>
+      <div class="modal-body">
+        <p class="export-summary" id="export-summary"></p>
+        <div class="export-actions">
+          <button type="button" class="modal-btn primary" id="btn-copy-email">Скопировать Email HTML</button>
+          <div class="export-actions-row">
+            <button type="button" class="modal-btn" id="btn-dl-html">Скачать .html</button>
+            <button type="button" class="modal-btn" id="btn-dl-eml">Скачать .eml</button>
+          </div>
+        </div>
+        <div class="export-status" id="export-status" aria-live="polite"></div>
+
+        <div class="export-opts">
+          <label class="toggle-line">
+            <input type="checkbox" id="bridge-toggle">
+            <span>Показывать фразу-мост под обложкой</span>
+          </label>
+          <label class="toggle-line">
+            <input type="checkbox" id="view-in-browser-toggle">
+            <span>Добавить ссылку «Открыть в браузере» вверху письма</span>
+          </label>
+          <div class="field">
+            <label for="base-url">Base URL для картинок (необязательно)</label>
+            <input type="text" id="base-url" placeholder="Определяется автоматически из адреса сайта">
+            <span class="modal-hint" id="resolved-url-hint"></span>
+          </div>
+          <div class="field">
+            <label for="greeting-input">Персональное обращение сверху</label>
+            <input type="text" id="greeting-input" placeholder="Например: Дорогие коллеги!">
+          </div>
+        </div>
+
+        <div class="web-links">
+          <p class="web-links-title">Готовые веб-страницы (6)</p>
+          <div class="web-links-grid" id="web-links-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script id="builder-data" type="application/json">{"catalog": {"storyOrder": ["ru", "no-se", "it", "ch", "es", "gb", "is", "in", "sa", "tr"], "flags": {"ru": "🇷🇺", "no-se": "🇳🇴 🇸🇪", "it": "🇮🇹", "ch": "🇨🇭", "es": "🇪🇸", "gb": "🇬🇧", "is": "🇮🇸", "in": "🇮🇳", "sa": "🇸🇦", "tr": "🇹🇷"}, "locales": {"ru": {"htmlLang": "ru", "dir": "ltr", "headlineAlt": "Традиции разные, но праздник один на всех!", "coverAlt": "Новогодние герои из разных стран едут в одном тёмно-зелёном автобусе с водителем", "logoAlt": "i’way", "closingText": {"xmas-ny": "С Новым годом и Рождеством!", "just-ny": "С Новым годом!"}, "subjects": {"xmas-ny": [{"text": "А у вас без чего не Новый год?"}, {"text": "Кого вы ждёте в гости под Новый год?"}, {"text": "Традиции разные, а праздник один на всех"}], "just-ny": [{"text": "А у вас без чего не Новый год?"}, {"text": "Кого вы ждёте в гости под Новый год?"}, {"text": "Традиции разные, а праздник один на всех"}]}, "bridges": [{"template": "Все новогодние герои в одну машину не поместились — пришлось подать ещё {N}. Заглянем в окна, кто как празднует?"}, {"template": "Собрали в дороге {N} праздничных {обычаев} — от каши с маслом до сладкого угля. Листайте, в каждом окне свой сюрприз!"}, {"template": "Все герои сразу в автобус не влезли — понадобилось ещё {N} {машин}. Заглянем в окна?"}], "wishes": [{"text": "Пусть в новом году те, по кому вы скучаете, почаще звонят… В дверь! А довезти их — наша забота."}, {"text": "Пусть в новом году чаще приходится раздвигать стол — а мы с радостью привезём гостей прямо к порогу."}, {"text": "Пусть в новом году близкие чаще оказываются на пороге. А дорогу к вам мы берём на себя."}], "stories": {"ru": {"place": "Россия", "title": "А дальше как?", "body": "Табуретка. Дед Мороз. Снегурочка. И целая комната взрослых, которые беззвучно читают твой стишок вместе с тобой.", "alt": "Мальчик в заячьих ушах, Дед Мороз, Снегурочка и ребёнок в костюме лисы в тёмно-зелёном седане"}, "no-se": {"place": "Норвегия и Швеция", "title": "Кашу маслом не испортишь", "body": "Норвежскому домовому ниссе и шведскому томте на Рождество оставляют кашу. А в Швеции кусочек масла сверху означает «спасибо за помощь».", "alt": "Скандинавские домовые ниссе и томте у ложки с кашей и маслом в тёмно-бирюзовом минивэне", "bodyJustNy": "Норвежскому домовому ниссе и шведскому томте в главный зимний праздник оставляют кашу. А в Швеции кусочек масла сверху означает «спасибо за помощь»."}, "it": {"place": "Италия", "title": "Самый вкусный уголёк", "body": "В ночь на 6 января старушка Бефана прилетает на метле. Послушным детям она кладёт в чулок конфеты, а озорникам может достаться уголёк. Иногда — из сахара!", "alt": "Итальянская Бефана с метлой и дети с конфетами и сахарным углём в тёмно-зелёном седане"}, "ch": {"place": "Швейцария", "title": "Новый год на бис", "body": "В Аппенцелле, как и в России, Новый год встречают дважды. 31 декабря и 13 января ряженые поют у дверей соседей. На шляпах у певцов — целые деревни!", "alt": "Швейцарские ряженые из Аппенцелля в шляпах с деревнями и колоколами в тёмно-зелёном автобусе"}, "es": {"place": "Испания", "title": "Песенка для полена", "body": "У басков подарки разносят угольщик Оленцеро и пастушка Мари Доминги. А в Каталонии дети поют полену Тио, укрывают его одеялом, а на праздник находят под ним сладости!", "alt": "Дети, каталонское полено Тио в пледе, пастушка Мари Доминги и угольщик Оленцеро в тёмно-зелёном минивэне"}, "gb": {"place": "Великобритания", "title": "Письмо от Санты", "body": "Дети пишут Санте, что им подарить. А на сайте британской почты есть просьба самого Санты: ему — сладкий пирожок с сухофруктами, его оленю Рудольфу — морковку.", "alt": "Санта с морковкой, олень Рудольф, дети и сладкий пирожок с сухофруктами в тёмно-зелёном седане"}, "is": {"place": "Исландия", "title": "Спасительные носки", "body": "Тринадцать йольских братьев по очереди кладут подарки в башмачки на окне. А от грозного Йольского кота, по легенде, спасает любая обновка. Даже пара носков!", "alt": "Большой чёрный Йольский кот вяжет зелёно-белый шарф рядом с йольскими братьями в тёмно-бирюзовом минивэне"}, "in": {"place": "Индия", "title": "Борода знакомая", "body": "В России Деда Мороза встречают. А в индийском Форт-Кочи бородатого великана Паппанджи всем карнавалом провожают. В полночь вместе с ним уходит старый год.", "alt": "Великан Паппанджи с длинной белой бородой и Санта-Клаус в тёмно-зелёном автобусе"}, "sa": {"place": "Саудовская Аравия", "title": "Пикник в свитерах", "body": "В снегу новогодний пикник не устроишь — а под Эр-Риядом зимой едут в пустыню на кашту. Берут коврик, кофе… и тёплые вещи: ночью в песках зябко!", "alt": "Семья едет на зимнюю кашту в пустыню с ковриком, подушками, кофе и тёплыми вещами в тёмно-бирюзовом минивэне"}, "tr": {"place": "Турция", "title": "Четвертинка на всех", "body": "В Турции новогодние лотерейные билеты продают половинками и четвертинками — часто один номер берут на всю семью. А для верности дома ещё разбивают у двери гранат!", "alt": "Семья едет домой с новогодними лотерейными билетами, жареными каштанами и целым гранатом в тёмно-зелёном седане"}}}, "en": {"htmlLang": "en", "dir": "ltr", "headlineAlt": "Different Traditions, One Celebration for All!", "coverAlt": "Holiday characters from around the world riding together in a dark emerald bus", "logoAlt": "i’way", "closingText": {"xmas-ny": "Merry Christmas and Happy New Year!", "just-ny": "Happy New Year!"}, "subjects": {"xmas-ny": [{"text": "How do you know the holidays have started?"}, {"text": "A little trip across winter holiday traditions"}, {"text": "Different traditions, one celebration for all"}], "just-ny": [{"text": "How do you know the New Year has begun?"}, {"text": "A little journey across winter New Year traditions"}, {"text": "Different traditions, one New Year for all"}]}, "bridges": [{"template": "All the festive characters wouldn’t fit in one vehicle, so we sent {N} more. Want to peek inside the windows?"}, {"template": "{N_cap} {vehicles}, {N} winter {traditions} — from barn porridge to sugar coal. Scroll down: there’s a surprise in every window."}, {"template": "Even the bus ran out of seats, so we brought {N} more {vehicles}. Ready to look inside?"}], "wishes": [{"text": "May every “Miss you” this year be followed by a knock at the door — and we’ll gladly handle the ride."}, {"text": "May “Where are you?” be answered with “Almost at your door” — we’re always glad to get them there."}, {"text": "May there always be an extra seat at your table this year — and we’re always happy to bring your guests right to your door."}], "stories": {"ru": {"place": "Russia", "title": "The smallest stage", "body": "On New Year’s Eve in Russia, Father Frost and his granddaughter Snow Maiden bring gifts to children. In return, kids recite a poem from a stage barely big enough for two shoes: a wooden stool!", "alt": "A child in bunny ears, Father Frost, Snow Maiden, and a child in a fox costume in a dark green sedan"}, "no-se": {"place": "Norway and Sweden", "title": "Save a pat of butter", "body": "On Christmas Eve in Norway, families carry rice porridge out to the barn for the nisse, a tiny farm guardian. His Swedish cousin, the tomte, expects a pat of butter on top as a thank-you.", "alt": "Nisse and tomte beside a spoon of rice porridge and butter in a dark teal minivan", "bodyJustNy": "On winter’s biggest holiday in Norway, families carry rice porridge out to the barn for the nisse, a tiny farm guardian. His Swedish cousin, the tomte, expects a pat of butter on top as a thank-you."}, "it": {"place": "Italy", "title": "Don’t pack the stockings away", "body": "In Italy, stockings stay out past Christmas. On the night of January 6, kindly Befana flies in on a broomstick with sweets — and even her “coal” for naughty kids is often made of sugar!", "alt": "Italian Befana with her broomstick and children with sweets and sugar coal in a dark green sedan", "titleJustNy": "The sweet side of mischief", "bodyJustNy": "On the night of January 6, kindly Befana flies in on a broomstick. Good children get sweets in their stockings, while cheeky ones may find coal — made of sugar!"}, "ch": {"place": "Switzerland", "title": "A village at the door", "body": "Like Russia, Appenzell celebrates New Year twice. On December 31 and January 13, singers go from door to door wearing tiny villages on their hats.", "alt": "Swiss Appenzell singers wearing miniature village hats and bells in a dark green bus"}, "es": {"place": "Spain", "title": "The quietest audience", "body": "In the Basque Country, children await gifts from charcoal-burner Olentzero and shepherdess Mari Domingi. In Catalonia, kids sing to a hollow log named Tió — not for applause, but for sweets!", "alt": "Children, Catalan Tió log under a blanket, Mari Domingi, and Olentzero in a dark green minivan"}, "gb": {"place": "Great Britain", "title": "Santa has a wish list too", "body": "Children send Santa their wish lists, but Royal Mail shares Santa’s own request: a sweet dried-fruit mince pie for himself, and a crisp carrot for Rudolph’s long flight.", "alt": "Santa with a carrot, Rudolph the reindeer, children, and a mince pie in a dark green sedan", "titleJustNy": "A carrot for the road", "bodyJustNy": "Children send Santa their wishes, yet on Royal Mail’s website Santa has a request of his own: a sweet dried-fruit pie for him, and a crisp carrot for his reindeer Rudolph."}, "is": {"place": "Iceland", "title": "Socks to the rescue", "body": "For thirteen nights, the Yule Lads take turns leaving gifts in a shoe on the windowsill. Legend says even a new pair of socks keeps the fearsome Yule Cat away!", "alt": "A giant black Yule Cat knitting a green-and-white scarf beside the Yule Lads in a dark teal minivan"}, "in": {"place": "India", "title": "No wish list needed", "body": "In Britain, kids write to Santa for Christmas — yet white-bearded Pappanji in Fort Kochi already knows what everyone wants: midnight, when he makes way for the New Year!", "alt": "Giant Pappanji with a long paper beard and Santa Claus in a dark green bus", "bodyJustNy": "Most bearded giants in December arrive carrying gifts. In Fort Kochi, Kerala, crowds gather on New Year’s Eve to say goodbye to giant Pappanji — he represents the outgoing year itself."}, "sa": {"place": "Saudi Arabia", "title": "A picnic in sweaters", "body": "You can’t picnic in the snow — so around Riyadh, winter means heading into the desert for a kashta. Pack a rug, coffee, and warm layers: desert nights get chilly!", "alt": "A family heading out for a winter kashta desert picnic with rugs, cushions, coffee, and warm layers in a dark teal minivan"}, "tr": {"place": "Turkey", "title": "A quarter share of luck", "body": "Turkey’s New Year’s lottery sells whole, half, and quarter tickets, so families often share one number together. Just to be sure, some also smash a pomegranate outside the door!", "alt": "A family riding home with New Year lottery tickets, roasted chestnuts, and a whole pomegranate in a dark green sedan"}}}, "es": {"htmlLang": "es", "dir": "ltr", "headlineAlt": "Distintas Tradiciones, ¡Una Misma Fiesta para Todos!", "coverAlt": "Personajes navideños de distintos países viajando juntos en un autobús verde esmeralda", "logoAlt": "i’way", "closingText": {"xmas-ny": "¡Feliz Navidad y Próspero Año Nuevo!", "just-ny": "¡Feliz Año Nuevo!"}, "subjects": {"xmas-ny": [{"text": "¿Qué haces tú para tener suerte en Año Nuevo?"}, {"text": "¿A quién felicitarás primero en Año Nuevo?"}, {"text": "Distintas tradiciones, una misma fiesta para todos"}], "just-ny": [{"text": "¿Qué haces tú para tener suerte en Año Nuevo?"}, {"text": "¿A quién felicitarás primero en Año Nuevo?"}, {"text": "Distintas tradiciones, un mismo Año Nuevo para todos"}]}, "bridges": [{"template": "No todos los personajes cabían en un solo coche, así que enviamos {N} más. ¿Asomamos la cabeza por las ventanillas?"}, {"template": "{N_cap} {vehículos} y {N} {historias} de invierno, desde versos sobre un taburete hasta calcetines salvadores. ¡Cada ventanilla guarda una sorpresa!"}, {"template": "Ni el autobús fue suficiente: hicimos venir {N} {vehículos} más. ¿Echamos un vistazo?"}], "wishes": [{"text": "Que este año, después de tantos «a ver cuándo nos vemos», suene por fin el timbre. Del viaje nos encargamos nosotros."}, {"text": "Que este año suene más a menudo «pon otro plato, ya llegaron» — y nosotros felices de acercarlos hasta tu puerta."}, {"text": "Que este año los tuyos llamen más seguido a la puerta. Del camino hasta casa nos encargamos nosotros."}], "stories": {"ru": {"place": "Rusia", "title": "Regalo por regalo", "body": "En Año Nuevo, en Rusia, el Abuelo Frío y su nieta Snegúrochka llevan regalos a los niños. A cambio, los pequeños suben a un taburete y les regalan un poema.", "alt": "Niño con orejas de conejo, Abuelo Frío, Snegúrochka y un niño con gorro de zorro en un sedán verde oscuro"}, "no-se": {"place": "Noruega y Suecia", "title": "¿Quién pidió arroz con leche?", "body": "En Nochebuena, en Noruega, llevan gachas de arroz al establo para el nisse, guardián de la granja. A su vecino sueco, el tomte, le agradecen su ayuda con mantequilla encima.", "alt": "El nisse y el tomte junto a una cuchara de arroz con leche y mantequilla en una furgoneta verde azulado", "bodyJustNy": "En la gran fiesta de invierno en Noruega, llevan gachas de arroz al establo para el nisse, guardián de la granja. A su vecino sueco, el tomte, le agradecen su ayuda con mantequilla encima."}, "it": {"place": "Italia", "title": "¿Quién llega en la noche de Reyes?", "body": "En Italia, la noche del 6 de enero esperan a la Befana. La anciana en escoba deja dulces en los calcetines y a los traviesos carbón… ¡que muchas veces es de azúcar!", "alt": "La Befana italiana con su escoba y niños con dulces y carbón de azúcar en un sedán verde oscuro", "titleJustNy": "La mañana del seis de enero", "bodyJustNy": "En Italia, la Befana deja dulces en los calcetines la noche del 6 de enero, y a los traviesos un trocito de carbón. Negro por fuera, dulce por dentro… ¡y por fuera también!"}, "ch": {"place": "Suiza", "title": "¡Otra Nochevieja!", "body": "En Appenzell, Suiza, despiden el año dos veces: el 31 de diciembre y el 13 de enero. Los vecinos van cantando de puerta en puerta… ¡con pueblos enteros sobre sus sombreros!", "alt": "Cantores suizos de Appenzell con sombreros en forma de pueblo y campanas en un autobús verde oscuro"}, "es": {"place": "España", "title": "¡Turrón sí, arenque no!", "body": "En el País Vasco, Olentzero y Mari Domingi reparten regalos. En Cataluña, los niños cantan al tronco Tió bajo su manta: una canción deja claro que mejor turrón que arenque salado.", "alt": "Niños, el tronco catalán Tió bajo una manta, Mari Domingi y Olentzero en una furgoneta verde oscuro"}, "gb": {"place": "Gran Bretaña", "title": "¿Y quién trae los regalos?", "body": "En España, los niños dejan algo para los camellos de los Reyes Magos. En Gran Bretaña, en Nochebuena, a Papá Noel le espera un pastelito dulce de frutas secas y a su reno Rodolfo, una zanahoria.", "alt": "Papá Noel con una zanahoria, el reno Rodolfo, niños y un pastelito dulce en un sedán verde oscuro", "titleJustNy": "Una carta de Papá Noel", "bodyJustNy": "Los niños escriben a Papá Noel sus deseos, pero en la web del correo británico él mismo pide dos cosas: un pastelito dulce de frutas secas para él y una zanahoria para su reno Rodolfo."}, "is": {"place": "Islandia", "title": "Los calcetines, para ti", "body": "En Italia los dulces van al calcetín; en Islandia, antes de Navidad, trece hermanos dejan regalos en un zapato en la ventana. ¡Y unos calcetines nuevos salvan del temible Gato de Yule!", "alt": "Un enorme Gato de Yule negro tejiendo una bufanda verde y blanca junto a los hermanos en una furgoneta", "titleJustNy": "Calcetines al rescate", "bodyJustNy": "En Islandia, trece hermanos dejan regalos por turnos en un zapato en la ventana. Y, según la leyenda, cualquier prenda nueva salva del temible Gato de Yule. ¡Hasta un par de calcetines!"}, "in": {"place": "India", "title": "Mientras dan las campanadas", "body": "En España despiden el año comiendo doce uvas. En Fort Kochi, en la India, esperan la medianoche para despedir a Pappanji, un gigante de barba blanca que simboliza el año viejo.", "alt": "El gigante Pappanji con su larga barba de papel y Papá Noel en un autobús verde oscuro"}, "sa": {"place": "Arabia Saudí", "title": "Pícnic de invierno (con abrigo)", "body": "En la nieve no se hace un pícnic, así que cerca de Riad salen al desierto de kashta: llevan alfombra, café y ropa de abrigo, ¡porque de noche refresca!", "alt": "Familia saliendo de kashta al desierto con alfombra, cojines, café y ropa de abrigo en una furgoneta verde azulado"}, "tr": {"place": "Turquía", "title": "Un número para toda la familia", "body": "La lotería turca de Año Nuevo vende medios y cuartos de boleto, así que las familias comparten el mismo número. Y por si acaso, ¡algunas rompen una granada en la puerta!", "alt": "Familia volviendo a casa con boletos de lotería, castañas asadas y una granada entera en un sedán verde oscuro"}}}}}, "assets": {"cover": "assets/cover.jpg?v=7df857a8", "ogCover": "assets/og-cover.jpg?v=c3e4c524", "stories": {"ru": "assets/story-ru.jpg?v=00c6c081", "no-se": "assets/story-no-se.jpg?v=d607a442", "it": "assets/story-it.jpg?v=f7821b60", "ch": "assets/story-ch.jpg?v=5e57cd1c", "es": "assets/story-es.jpg?v=75deabfb", "gb": "assets/story-gb.jpg?v=1afc581f", "is": "assets/story-is.jpg?v=aa6ef145", "in": "assets/story-in.jpg?v=f6ccff1d", "sa": "assets/story-sa.jpg?v=5abcf39d", "tr": "assets/story-tr.jpg?v=d693c176"}, "headline": {"ru": "assets/headline-ru.jpg?v=335c9270", "en": "assets/headline-en.jpg?v=3ec07265", "es": "assets/headline-es.jpg?v=7cc0ba8f"}, "closing": {"ru": {"xmas-ny": "assets/closing-ru-xmas.jpg?v=d6f084aa", "just-ny": "assets/closing-ru-ny.jpg?v=5fb842a2"}, "en": {"xmas-ny": "assets/closing-en-xmas.jpg?v=bd1c76ec", "just-ny": "assets/closing-en-ny.jpg?v=b82513b9"}, "es": {"xmas-ny": "assets/closing-es-xmas.jpg?v=bbada990", "just-ny": "assets/closing-es-ny.jpg?v=b6de6741"}}, "logo": "assets/logo-iway.jpg?v=f9291c6c"}, "siteRootOffset": "./", "assetPrefix": ""}</script>
+  <script>
+    (() => {
+      const DATA = JSON.parse(document.getElementById('builder-data').textContent);
+      const SITE_ROOT_OFFSET = DATA.siteRootOffset;
+      const ASSET_PREFIX = DATA.assetPrefix;
+      const STORAGE_KEY = 'iway-card-builder-v1';
+      const CHEV_L = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5 5.5 8 10 12.5"/></svg>';
+      const CHEV_R = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+      const VIEW_IN_BROWSER_LABEL = {
+        ru: 'Открыть в браузере',
+        en: 'View in browser',
+        es: 'Ver en el navegador',
+      };
+      const WEB_LINKS = [{"slug": "ru-xmas-ny", "label": "RU · С Рождеством"}, {"slug": "ru-just-ny", "label": "RU · Только НГ"}, {"slug": "en-xmas-ny", "label": "EN · Christmas & New Year"}, {"slug": "en-just-ny", "label": "EN · New Year only"}, {"slug": "es-xmas-ny", "label": "ES · Navidad y Año Nuevo"}, {"slug": "es-just-ny", "label": "ES · Solo Año Nuevo"}];
+
+      const RU_AFTER = /(^|[^\p{L}\p{N}])(а|в|во|да|до|за|и|из|к|ко|на|не|ни|но|о|об|от|по|с|со|то|у|я|без|для|или|над|под|при|про|чем|как|так|ещё|уже|это|всё) +(?=[\p{L}\p{N}«"„(])/giu;
+      const RU_BEFORE = / +(бы|же|ли|ль|б)(?![\p{L}\p{N}])/giu;
+      const EN_AFTER = /(^|[^\p{L}\p{N}])(a|an|the|of|or|to|in|on|for|and|at|by|as|from) +(?=[\p{L}\p{N}«"'“‘(¡¿])/giu;
+      const ES_AFTER = /(^|[^\p{L}\p{N}])(a|al|de|del|el|en|la|las|lo|los|o|su|un|una|y) +(?=[\p{L}\p{N}«"'“‘(¡¿])/giu;
+
+      function typo(text, loc) {
+        if (!text) return '';
+        let s = String(text).replace(/\.\.\./g, '…').replace(/\s+—\s+/g, '\u00A0— ');
+        if (loc === 'ru') {
+          for (let i = 0; i < 2; i++) s = s.replace(RU_AFTER, '$1$2\u00A0');
+          s = s.replace(RU_BEFORE, '\u00A0$1');
+          s = s.replace(/\b(\d+)\s+(?=[\p{L}])/gu, '$1\u00A0');
+        } else {
+          const pat = loc === 'es' ? ES_AFTER : EN_AFTER;
+          for (let i = 0; i < 2; i++) s = s.replace(pat, '$1$2\u00A0');
+          s = s.replace(/\b(\d+)\s+(?=[\p{L}])/gu, '$1\u00A0');
+        }
+        return s;
+      }
+
+      function ruPlural(n, one, few, many) {
+        const a = Math.abs(n) % 100, b = a % 10;
+        if (a > 10 && a < 20) return many;
+        if (b === 1) return one;
+        if (b >= 2 && b <= 4) return few;
+        return many;
+      }
+
+      function formatBridge(tpl, n, loc) {
+        if (!tpl) return '';
+        if (loc === 'ru') {
+          const acc = ['ноль', 'одну', 'две', 'три', 'четыре', 'пять', 'шесть', 'семь', 'восемь', 'девять', 'десять'];
+          return tpl
+            .replace(/\{N\}/g, acc[n] || String(n))
+            .replace(/\{машин\}/g, ruPlural(n, 'машину', 'машины', 'машин'))
+            .replace(/\{обычаев\}/g, ruPlural(n, 'обычай', 'обычая', 'обычаев'));
+        }
+        if (loc === 'es') {
+          const words = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+          const cap = ['Cero', 'Un', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho', 'Nueve', 'Diez'];
+          return tpl
+            .replace(/\{N_cap\}/g, cap[n] || String(n))
+            .replace(/\{N\}/g, words[n] || String(n))
+            .replace(/\{vehículos\}/g, n === 1 ? 'vehículo' : 'vehículos')
+            .replace(/\{historias\}/g, n === 1 ? 'historia' : 'historias');
+        }
+        const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+        const cap = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+        return tpl
+          .replace(/\{N_cap\}/g, cap[n] || String(n))
+          .replace(/\{N\}/g, words[n] || String(n))
+          .replace(/\{vehicles\}/g, n === 1 ? 'vehicle' : 'vehicles')
+          .replace(/\{traditions\}/g, n === 1 ? 'tradition' : 'traditions');
+      }
+
+      function resolvePublicBaseUrl() {
+        const manual = (state.baseUrl || '').trim().replace(/\/+$/, '');
+        if (manual) return manual;
+        const cfg = window.IWAY_CARD_CONFIG && typeof window.IWAY_CARD_CONFIG.publicBaseUrl === 'string'
+          ? window.IWAY_CARD_CONFIG.publicBaseUrl.trim().replace(/\/+$/, '')
+          : '';
+        if (cfg) return cfg;
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          return new URL(SITE_ROOT_OFFSET, location.href).href.replace(/\/+$/, '');
+        }
+        return '';
+      }
+
+      function defaultState(loc = 'ru', occ = 'xmas-ny') {
+        return {
+          locale: loc,
+          occasion: occ,
+          order: [...DATA.catalog.storyOrder],
+          hidden: [],
+          subjectIdx: 0,
+          greeting: '',
+          showBridge: true,
+          showViewInBrowser: false,
+          bridgeIdx: 0,
+          wishIdx: 0,
+          baseUrl: '',
+          viewport: 'desktop',
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const s = JSON.parse(raw);
+          const loc = DATA.catalog.locales[s.locale] ? s.locale : 'ru';
+          const occ = (s.occasion === 'xmas-ny' || s.occasion === 'just-ny') ? s.occasion : 'xmas-ny';
+          const base = defaultState(loc, occ);
+          const validIds = DATA.catalog.storyOrder;
+          if (Array.isArray(s.order)) {
+            const cleaned = s.order.filter(x => validIds.includes(x));
+            for (const id of validIds) if (!cleaned.includes(id)) cleaned.push(id);
+            base.order = cleaned;
+          }
+          if (Array.isArray(s.hidden)) {
+            base.hidden = s.hidden.filter(x => validIds.includes(x));
+          }
+          for (const k of ['subjectIdx', 'greeting', 'showBridge', 'showViewInBrowser', 'bridgeIdx', 'wishIdx', 'baseUrl', 'viewport']) {
+            if (s[k] !== undefined) base[k] = s[k];
+          }
+          return base;
+        } catch (_) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+      const save = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} };
+      const activeStories = () => state.order.filter(id => !state.hidden.includes(id));
+      const curLocale = () => DATA.catalog.locales[state.locale];
+      const safeIdx = (idx, len) => (len > 0 ? ((Number(idx) || 0) % len + len) % len : 0);
+      const curSubjects = () => curLocale().subjects[state.occasion];
+      const curSubject = () => typo(curSubjects()[safeIdx(state.subjectIdx, curSubjects().length)].text, state.locale);
+      const curBridge = () => (state.showBridge && activeStories().length > 0)
+        ? typo(formatBridge(curLocale().bridges[safeIdx(state.bridgeIdx, curLocale().bridges.length)].template, activeStories().length, state.locale), state.locale)
+        : '';
+      const curWish = () => typo(curLocale().wishes[safeIdx(state.wishIdx, curLocale().wishes.length)].text, state.locale);
+      const curClosingRel = () => DATA.assets.closing[state.locale][state.occasion] || null;
+      const curClosingText = () => curLocale().closingText[state.occasion];
+      const storyTitle = (st) => (state.occasion === 'just-ny' && st.titleJustNy) ? st.titleJustNy : st.title;
+      const storyBody = (st) => (state.occasion === 'just-ny' && st.bodyJustNy) ? st.bodyJustNy : st.body;
+      const previewAsset = (rel) => ASSET_PREFIX + rel;
+
+      function exportedAssetUrl(rel) {
+        const b = resolvePublicBaseUrl();
+        return b ? b + '/' + rel.replace(/^\/+/, '') : previewAsset(rel);
+      }
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function el(tag, attrs = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'class') node.className = v;
+          else if (k === 'html') node.innerHTML = v;
+          else if (k.startsWith('on') && typeof v === 'function') node.addEventListener(k.slice(2), v);
+          else if (v !== null && v !== undefined) node.setAttribute(k, v);
+        }
+        for (const ch of children) {
+          if (ch === null || ch === undefined) continue;
+          node.appendChild(typeof ch === 'string' ? document.createTextNode(ch) : ch);
+        }
+        return node;
+      }
+
+      function setStatus(msg) {
+        const node = document.getElementById('export-status');
+        node.textContent = msg;
+        clearTimeout(setStatus._t);
+        setStatus._t = setTimeout(() => { node.textContent = ''; }, 3600);
+      }
+
+      function makeNav(dir, title, onClick) {
+        return el('button', {
+          type: 'button',
+          class: `nav-btn ${dir}`,
+          title,
+          'aria-label': title,
+          html: dir === 'prev' ? CHEV_L : CHEV_R,
+          onclick: onClick,
+        });
+      }
+
+      function moveActiveStory(id, dir) {
+        const act = activeStories();
+        const pos = act.indexOf(id);
+        const nPos = pos + dir;
+        if (pos === -1 || nPos < 0 || nPos >= act.length) return;
+        const i = state.order.indexOf(id);
+        const j = state.order.indexOf(act[nPos]);
+        const arr = [...state.order];
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+        state.order = arr;
+        save();
+        render();
+      }
+
+      function buildEmailHtml(urlResolver) {
+        const l = curLocale();
+        const subj = curSubject();
+        const bridge = curBridge();
+        const wish = curWish();
+        const act = activeStories();
+        const preheaderText = bridge || (act.length ? typo(storyTitle(l.stories[act[0]]), state.locale) : typo(l.headlineAlt, state.locale));
+        const headSrc = urlResolver(DATA.assets.headline[state.locale]);
+        const coverSrc = urlResolver(DATA.assets.cover);
+        const closeRel = curClosingRel();
+        const closeSrc = closeRel ? urlResolver(closeRel) : null;
+        const closeText = curClosingText();
+        const logoSrc = urlResolver(DATA.assets.logo);
+        const flags = DATA.catalog.flags;
+        const base = resolvePublicBaseUrl();
+        const webPageUrl = base
+          ? `${base}/${state.locale}-${state.occasion}/`
+          : `${SITE_ROOT_OFFSET}${state.locale}-${state.occasion}/`;
+
+        const viewInBrowserBlock = state.showViewInBrowser ? `
+            <tr>
+              <td align="center" bgcolor="#ffffff" style="padding:0 24px 14px 24px;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:12px;line-height:1.4;color:#888888;">
+                <a href="${esc(webPageUrl)}" target="_blank" style="color:#777777;text-decoration:underline;">${esc(VIEW_IN_BROWSER_LABEL[state.locale] || VIEW_IN_BROWSER_LABEL.en)}</a>
+              </td>
+            </tr>` : '';
+
+        const storiesRows = act.map(id => {
+          const st = l.stories[id];
+          const src = urlResolver(DATA.assets.stories[id]);
+          const flagHtml = flags[id]
+            ? `<span style="display:inline-block;vertical-align:middle;font-size:21px;line-height:1;margin-right:8px;">${esc(flags[id])}</span>`
+            : '';
+          return `
+            <tr>
+              <td align="center" bgcolor="#ffffff" style="padding:26px 24px 0 24px;background-color:#ffffff;">
+                <img src="${esc(src)}" alt="${esc(st.alt)}" width="552" style="display:block;width:100%;max-width:552px;height:auto;border:0;outline:none;text-decoration:none;">
+              </td>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#ffffff" style="padding:12px 32px 0 32px;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#a3262e;">
+                ${flagHtml}<span style="display:inline-block;vertical-align:middle;font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;line-height:1.2;">${esc(typo(st.place, state.locale))}</span>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#ffffff" style="padding:8px 32px 0 32px;background-color:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:21px;font-weight:600;line-height:1.28;color:#1b1b1b;">
+                ${esc(typo(storyTitle(st), state.locale))}
+              </td>
+            </tr>
+            <tr>
+              <td align="center" bgcolor="#ffffff" style="padding:8px 36px 0 36px;background-color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.56;color:#333333;">
+                ${esc(typo(storyBody(st), state.locale))}
+              </td>
+            </tr>`;
+        }).join('\n');
+
+        const greetingText = state.greeting.trim();
+        const greetingBlock = greetingText ? `
+            <tr>
+              <td align="center" bgcolor="#ffffff" style="padding:0 36px 18px 36px;background-color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;color:#222222;">
+                ${esc(typo(greetingText, state.locale))}
+              </td>
+            </tr>` : '';
+
+        const bridgeBlock = bridge ? `
+            <tr>
+              <td align="center" bgcolor="#ffffff" style="padding:18px 36px 6px 36px;background-color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:17px;line-height:1.52;color:#222222;">
+                ${esc(bridge)}
+              </td>
+            </tr>` : '';
+
+        const closingBlock = closeSrc
+          ? `<img src="${esc(closeSrc)}" alt="${esc(closeText)}" width="400" style="display:block;width:100%;max-width:400px;height:auto;border:0;outline:none;text-decoration:none;">`
+          : `<div style="font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:700;font-size:34px;line-height:1.15;color:#c81e14;text-align:center;">${esc(closeText)}</div>`;
+
+        return `<!doctype html>
+<html lang="${esc(l.htmlLang)}" dir="${esc(l.dir || 'ltr')}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
+  <title>${esc(subj)}</title>
+</head>
+<body bgcolor="#ffffff" style="margin:0;padding:0;background-color:#ffffff;">
+  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:#ffffff;opacity:0;">${esc(preheaderText)}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="background-color:#ffffff;width:100%;">
+    <tr>
+      <td align="center" bgcolor="#ffffff" style="padding:32px 12px 56px 12px;background-color:#ffffff;">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" style="width:100%;max-width:600px;background-color:#ffffff;">
+          ${viewInBrowserBlock}
+          ${greetingBlock}
+          <tr>
+            <td align="center" bgcolor="#ffffff" style="padding:0 24px 14px 24px;background-color:#ffffff;">
+              <img src="${esc(headSrc)}" alt="${esc(l.headlineAlt)}" width="480" style="display:block;width:100%;max-width:480px;height:auto;border:0;outline:none;text-decoration:none;">
+            </td>
+          </tr>
+          <tr>
+            <td align="center" bgcolor="#ffffff" style="padding:0 16px 0 16px;background-color:#ffffff;">
+              <img src="${esc(coverSrc)}" alt="${esc(l.coverAlt)}" width="568" style="display:block;width:100%;max-width:568px;height:auto;border:0;outline:none;text-decoration:none;">
+            </td>
+          </tr>
+          ${bridgeBlock}
+          ${storiesRows}
+          <tr>
+            <td align="center" bgcolor="#ffffff" style="padding:46px 36px 24px 36px;background-color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:18px;line-height:1.52;color:#222222;">
+              ${esc(wish)}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" bgcolor="#ffffff" style="padding:0 24px 0 24px;background-color:#ffffff;">
+              ${closingBlock}
+            </td>
+          </tr>
+          <tr>
+            <td align="center" bgcolor="#ffffff" style="padding:24px 24px 0 24px;background-color:#ffffff;">
+              <img src="${esc(logoSrc)}" alt="${esc(l.logoAlt)}" width="136" style="display:block;width:136px;height:auto;border:0;outline:none;text-decoration:none;">
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+      }
+
+      function renderTopbar() {
+        for (const btn of document.querySelectorAll('.topbar [data-lang]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.lang === state.locale));
+        }
+        for (const btn of document.querySelectorAll('.topbar [data-occasion]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.occasion === state.occasion));
+        }
+        for (const btn of document.querySelectorAll('.topbar [data-viewport]')) {
+          btn.setAttribute('aria-pressed', String(btn.dataset.viewport === state.viewport));
+        }
+      }
+
+      function renderSheet() {
+        const l = curLocale();
+        const sheet = document.getElementById('email-sheet');
+        sheet.dir = l.dir || 'ltr';
+        sheet.classList.toggle('mobile', state.viewport === 'mobile');
+        sheet.innerHTML = '';
+
+        const sList = curSubjects();
+        const sIdx = safeIdx(state.subjectIdx, sList.length);
+        const sItem = sList[sIdx];
+        sheet.appendChild(el('div', { class: 'slot slot-subject', 'data-slot': 'subject' },
+          makeNav('prev', 'Предыдущая тема', () => { state.subjectIdx = safeIdx(sIdx - 1, sList.length); save(); render(); }),
+          el('div', { class: 'slot-inner' }, el('span', { class: 'subj-label' }, 'Тема: '), el('span', {}, typo(sItem.text, state.locale))),
+          el('span', { class: 'code-tag' }, `${sIdx + 1}/${sList.length}`),
+          makeNav('next', 'Следующая тема', () => { state.subjectIdx = safeIdx(sIdx + 1, sList.length); save(); render(); }),
+        ));
+
+        if (state.greeting.trim()) {
+          sheet.appendChild(el('p', { class: 'p-greeting' }, typo(state.greeting.trim(), state.locale)));
+        }
+
+        sheet.appendChild(el('img', { class: 'p-headline', src: previewAsset(DATA.assets.headline[state.locale]), alt: l.headlineAlt }));
+        sheet.appendChild(el('img', { class: 'p-cover', src: previewAsset(DATA.assets.cover), alt: l.coverAlt }));
+
+        const act = activeStories();
+        if (state.showBridge && act.length > 0) {
+          const bList = l.bridges;
+          const bIdx = safeIdx(state.bridgeIdx, bList.length);
+          sheet.appendChild(el('div', { class: 'slot slot-bridge', 'data-slot': 'bridge' },
+            makeNav('prev', 'Предыдущая фраза-мост', () => { state.bridgeIdx = safeIdx(bIdx - 1, bList.length); save(); render(); }),
+            el('div', { class: 'slot-inner' }, typo(formatBridge(bList[bIdx].template, act.length, state.locale), state.locale)),
+            el('span', { class: 'code-tag' }, `${bIdx + 1}/${bList.length}`),
+            makeNav('next', 'Следующая фраза-мост', () => { state.bridgeIdx = safeIdx(bIdx + 1, bList.length); save(); render(); }),
+          ));
+        }
+
+        const storiesWrap = el('div', { class: 'stories' });
+        if (act.length === 0) {
+          storiesWrap.appendChild(el('div', { class: 'stories-empty' }, 'Все истории скрыты. Верните нужные блоки кнопками ниже.'));
+        } else {
+          act.forEach((id, pos) => {
+            const st = l.stories[id];
+            const flag = DATA.catalog.flags[id] || '';
+            const upBtn = el('button', { type: 'button', title: 'Выше', onclick: () => moveActiveStory(id, -1) }, '↑');
+            if (pos === 0) upBtn.disabled = true;
+            const downBtn = el('button', { type: 'button', title: 'Ниже', onclick: () => moveActiveStory(id, 1) }, '↓');
+            if (pos === act.length - 1) downBtn.disabled = true;
+            const hideBtn = el('button', {
+              type: 'button',
+              class: 'hide-btn',
+              title: 'Скрыть блок',
+              onclick: () => {
+                if (!state.hidden.includes(id)) state.hidden.push(id);
+                save();
+                render();
+              },
+            }, 'Скрыть');
+
+            storiesWrap.appendChild(el('section', { class: 'story-block', 'data-story': id },
+              el('div', { class: 'story-tools' }, upBtn, downBtn, el('span', { class: 't-sep', 'aria-hidden': 'true' }), hideBtn),
+              el('img', { class: 'story-img', src: previewAsset(DATA.assets.stories[id]), alt: st.alt }),
+              el('div', { class: 'story-copy' },
+                el('span', { class: 'place' },
+                  flag ? el('span', { class: 'flag', 'aria-hidden': 'true' }, flag) : null,
+                  el('span', { class: 'place-name' }, typo(st.place, state.locale)),
+                ),
+                el('h2', {}, typo(storyTitle(st), state.locale)),
+                el('p', {}, typo(storyBody(st), state.locale)),
+              ),
+            ));
+          });
+        }
+        sheet.appendChild(storiesWrap);
+
+        const hiddenIds = state.order.filter(id => state.hidden.includes(id));
+        if (hiddenIds.length > 0) {
+          sheet.appendChild(el('div', { class: 'hidden-tray', id: 'hidden-tray' },
+            el('span', {}, 'Скрыты:'),
+            ...hiddenIds.map(id => el('button', {
+              type: 'button',
+              title: 'Вернуть блок',
+              onclick: () => {
+                state.hidden = state.hidden.filter(x => x !== id);
+                save();
+                render();
+              },
+            }, `+ ${DATA.catalog.flags[id] || ''} ${l.stories[id].place}`.trim())),
+            el('button', {
+              type: 'button',
+              class: 'restore-all',
+              onclick: () => {
+                state.hidden = [];
+                save();
+                render();
+              },
+            }, 'Показать все'),
+          ));
+        }
+
+        const wList = l.wishes;
+        const wIdx = safeIdx(state.wishIdx, wList.length);
+        sheet.appendChild(el('div', { class: 'slot slot-wish', 'data-slot': 'wish' },
+          makeNav('prev', 'Предыдущее пожелание', () => { state.wishIdx = safeIdx(wIdx - 1, wList.length); save(); render(); }),
+          el('div', { class: 'slot-inner' }, typo(wList[wIdx].text, state.locale)),
+          el('span', { class: 'code-tag' }, `${wIdx + 1}/${wList.length}`),
+          makeNav('next', 'Следующее пожелание', () => { state.wishIdx = safeIdx(wIdx + 1, wList.length); save(); render(); }),
+        ));
+
+        const closeRel = curClosingRel();
+        const closeText = curClosingText();
+        if (closeRel) {
+          sheet.appendChild(el('img', { class: 'p-closing', src: previewAsset(closeRel), alt: closeText }));
+        } else {
+          sheet.appendChild(el('div', { class: 'closing-fallback' }, closeText));
+        }
+        sheet.appendChild(el('img', { class: 'p-logo', src: previewAsset(DATA.assets.logo), alt: l.logoAlt }));
+      }
+
+      function updateResolvedUrlHint() {
+        const hint = document.getElementById('resolved-url-hint');
+        const resolved = resolvePublicBaseUrl();
+        if (resolved) {
+          hint.innerHTML = `Активный адрес картинок: <code>${esc(resolved)}/</code>`;
+        } else {
+          hint.innerHTML = 'Локальный режим (<code>file://</code>): в HTML будут относительные пути <code>assets/…</code>.';
+        }
+      }
+
+      function renderExportModal() {
+        const act = activeStories();
+        const total = state.order.length;
+        const countStr = act.length === total ? `${total}` : `${act.length}\u00A0из\u00A0${total}`;
+        const occLabel = state.occasion === 'just-ny' ? 'Только НГ' : 'С Рождеством';
+        document.getElementById('export-summary').innerHTML =
+          `Язык: <strong>${esc(state.locale.toUpperCase())}</strong> · Режим: <strong>${esc(occLabel)}</strong> · историй: <strong>${countStr}</strong><br>Тема: «${esc(curSubject())}»`;
+        document.getElementById('bridge-toggle').checked = state.showBridge;
+        document.getElementById('view-in-browser-toggle').checked = state.showViewInBrowser;
+        document.getElementById('base-url').value = state.baseUrl;
+        document.getElementById('greeting-input').value = state.greeting;
+        updateResolvedUrlHint();
+
+        const grid = document.getElementById('web-links-grid');
+        grid.innerHTML = '';
+        for (const item of WEB_LINKS) {
+          grid.appendChild(el('a', {
+            href: `${SITE_ROOT_OFFSET}${item.slug}/`,
+            target: '_blank',
+            rel: 'noopener',
+          }, item.label));
+        }
+      }
+
+      function render() {
+        document.documentElement.lang = curLocale().htmlLang || 'ru';
+        renderTopbar();
+        renderSheet();
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function utf8ToB64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        return btoa(bin);
+      }
+
+      function encodeSubjectHeader(subj) {
+        const enc = new TextEncoder();
+        const clean = String(subj || '').replace(/\u00A0/g, ' ');
+        const words = [];
+        let chunk = '', chunkBytes = 0;
+        for (const ch of clean) {
+          const blen = enc.encode(ch).length;
+          if (chunk && chunkBytes + blen > 45) { words.push(`=?UTF-8?B?${utf8ToB64(chunk)}?=`); chunk = ''; chunkBytes = 0; }
+          chunk += ch; chunkBytes += blen;
+        }
+        if (chunk) words.push(`=?UTF-8?B?${utf8ToB64(chunk)}?=`);
+        return words.join('\r\n ') || '=?UTF-8?B??=';
+      }
+
+      const wrap76 = (b64) => (b64.match(/.{1,76}/g) || []).join('\r\n');
+
+      for (const btn of document.querySelectorAll('.topbar [data-lang]')) {
+        btn.addEventListener('click', () => {
+          state.locale = btn.dataset.lang;
+          state.subjectIdx = 0; state.bridgeIdx = 0; state.wishIdx = 0;
+          save(); render();
+        });
+      }
+      for (const btn of document.querySelectorAll('.topbar [data-occasion]')) {
+        btn.addEventListener('click', () => {
+          state.occasion = btn.dataset.occasion;
+          state.subjectIdx = 0;
+          save(); render();
+        });
+      }
+      for (const btn of document.querySelectorAll('.topbar [data-viewport]')) {
+        btn.addEventListener('click', () => { state.viewport = btn.dataset.viewport; save(); render(); });
+      }
+
+      const exportModal = document.getElementById('export-modal');
+      document.getElementById('btn-export').addEventListener('click', () => {
+        document.getElementById('export-status').textContent = '';
+        renderExportModal();
+        exportModal.classList.add('open');
+      });
+      document.getElementById('btn-close-export').addEventListener('click', () => exportModal.classList.remove('open'));
+      exportModal.addEventListener('click', (e) => { if (e.target === exportModal) exportModal.classList.remove('open'); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') exportModal.classList.remove('open'); });
+
+      document.getElementById('bridge-toggle').addEventListener('change', (e) => { state.showBridge = e.target.checked; save(); render(); });
+      document.getElementById('view-in-browser-toggle').addEventListener('change', (e) => { state.showViewInBrowser = e.target.checked; save(); });
+      document.getElementById('base-url').addEventListener('input', (e) => { state.baseUrl = e.target.value; save(); updateResolvedUrlHint(); });
+      document.getElementById('greeting-input').addEventListener('input', (e) => { state.greeting = e.target.value; save(); renderSheet(); });
+
+      const outStem = () => `iway-2027-${state.locale}-${state.occasion}`;
+
+      document.getElementById('btn-copy-email').addEventListener('click', async () => {
+        const html = buildEmailHtml((rel) => exportedAssetUrl(rel));
+        try { await navigator.clipboard.writeText(html); setStatus('Email HTML скопирован'); }
+        catch (_) {
+          const ta = document.createElement('textarea'); ta.value = html; document.body.appendChild(ta);
+          ta.select(); document.execCommand('copy'); ta.remove(); setStatus('Email HTML скопирован');
+        }
+      });
+
+      document.getElementById('btn-dl-html').addEventListener('click', () => {
+        downloadFile(buildEmailHtml((rel) => exportedAssetUrl(rel)), `${outStem()}.html`, 'text/html;charset=utf-8');
+        setStatus(`Скачан ${outStem()}.html`);
+      });
+
+      document.getElementById('btn-dl-eml').addEventListener('click', async () => {
+        const subjHeader = encodeSubjectHeader(curSubject());
+        const canFetch = location.protocol === 'http:' || location.protocol === 'https:';
+        const closeRel = curClosingRel();
+        const usedRels = [
+          DATA.assets.headline[state.locale],
+          DATA.assets.cover,
+          ...activeStories().map(id => DATA.assets.stories[id]),
+          ...(closeRel ? [closeRel] : []),
+          DATA.assets.logo,
+        ];
+        if (!state.baseUrl.trim() && canFetch) {
+          try {
+            const cidMap = {}, parts = [];
+            for (const rel of [...new Set(usedRels)]) {
+              const resp = await fetch(previewAsset(rel));
+              if (!resp.ok) throw new Error('fetch failed');
+              const ab = new Uint8Array(await resp.arrayBuffer());
+              let bin = '';
+              for (let i = 0; i < ab.length; i += 0x8000) bin += String.fromCharCode(...ab.subarray(i, i + 0x8000));
+              const cleanName = rel.split('?')[0].split('/').pop();
+              const cid = cleanName.replace(/[^a-zA-Z0-9.-]/g, '') + '@iway2027';
+              cidMap[rel] = `cid:${cid}`;
+              parts.push([
+                `--iway-boundary`,
+                `Content-Type: image/jpeg; name="${cleanName}"`,
+                `Content-Transfer-Encoding: base64`,
+                `Content-ID: <${cid}>`,
+                `Content-Disposition: inline; filename="${cleanName}"`,
+                ``,
+                wrap76(btoa(bin)),
+              ].join('\r\n'));
+            }
+            const html = buildEmailHtml((rel) => cidMap[rel] || exportedAssetUrl(rel));
+            const eml = [
+              `Subject: ${subjHeader}`,
+              `MIME-Version: 1.0`,
+              `Content-Type: multipart/related; boundary="iway-boundary"`,
+              ``,
+              `--iway-boundary`,
+              `Content-Type: text/html; charset="utf-8"`,
+              `Content-Transfer-Encoding: base64`,
+              ``,
+              wrap76(utf8ToB64(html)),
+              ...parts,
+              `--iway-boundary--`,
+              ``,
+            ].join('\r\n');
+            downloadFile(eml, `${outStem()}.eml`, 'message/rfc822');
+            setStatus('Скачан .eml с CID-картинками');
+            return;
+          } catch (_) {}
+        }
+        const html = buildEmailHtml((rel) => exportedAssetUrl(rel));
+        const eml = [
+          `Subject: ${subjHeader}`,
+          `MIME-Version: 1.0`,
+          `Content-Type: text/html; charset="utf-8"`,
+          `Content-Transfer-Encoding: base64`,
+          ``,
+          wrap76(utf8ToB64(html)),
+          ``,
+        ].join('\r\n');
+        downloadFile(eml, `${outStem()}.eml`, 'message/rfc822');
+        setStatus(resolvePublicBaseUrl() ? 'Скачан .eml со ссылками на картинки' : 'Скачан .eml (для CID откройте через http://)');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (!confirm('Сбросить настройки?')) return;
+        state = defaultState(); save(); render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
