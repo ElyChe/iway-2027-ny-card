@@ -27,13 +27,23 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .topbar {
+    .chrome {
       position: fixed;
-      top: 16px;
-      right: 20px;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 40;
       display: flex;
+      flex-direction: column;
       align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
+    }
+    .topbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       gap: 2px;
       padding: 4px;
       border-radius: 999px;
@@ -86,12 +96,21 @@
       align-items: center;
       gap: 2px;
     }
+    .topbar .width-group button {
+      padding: 7px 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .topbar .width-group svg {
+      display: block;
+    }
 
     .email {
       width: 680px;
       max-width: 100%;
       margin: 0 auto;
-      padding: 64px 0 96px;
+      padding: 96px 0 96px;
       background: #ffffff;
       transition: width 0.2s ease, padding 0.2s ease, margin 0.2s ease;
     }
@@ -197,7 +216,7 @@
 
     .p-greeting {
       max-width: 540px;
-      margin: 0 auto 24px;
+      margin: 0 auto 44px;
       text-align: center;
       font-family: Georgia, "Times New Roman", serif;
       font-size: 16.5px;
@@ -250,6 +269,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      transform-origin: center top;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
     .story-tools {
       position: absolute;
@@ -299,35 +320,54 @@
       margin: 0 2px;
     }
     .hidden-tray {
-      max-width: 560px;
-      margin: 40px auto 0;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #fafafa;
-      border: 1px dashed rgba(0, 0, 0, 0.14);
       display: flex;
+      width: max-content;
+      max-width: min(680px, calc(100vw - 24px));
+      padding: 4px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.06);
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 7px;
+      gap: 4px;
       font-size: 12px;
       color: rgba(0, 0, 0, 0.52);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-8px) scale(0.98);
+      transform-origin: center top;
+      transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s;
+    }
+    .hidden-tray.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+    }
+    .hidden-tray.is-away {
+      display: none;
     }
     .hidden-tray button {
-      border: 1px solid rgba(0, 0, 0, 0.11);
-      background: #ffffff;
-      color: #222222;
-      font: 500 11.5px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 6px 9px;
+      border: 0;
+      background: transparent;
+      color: rgba(0, 0, 0, 0.62);
+      font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 7px 10px;
       border-radius: 999px;
       cursor: pointer;
     }
     .hidden-tray button:hover {
-      border-color: var(--place);
-      color: var(--place);
+      background: rgba(0, 0, 0, 0.055);
+      color: rgba(0, 0, 0, 0.88);
     }
     .hidden-tray button.restore-all {
-      border-color: rgba(0, 0, 0, 0.22);
+      background: rgba(0, 0, 0, 0.085);
+      color: #141414;
       font-weight: 600;
     }
     .stories-empty {
@@ -336,6 +376,38 @@
       text-align: center;
       color: rgba(0, 0, 0, 0.48);
       font-size: 14px;
+    }
+    .story-block.is-collapsing {
+      overflow: hidden;
+      pointer-events: none;
+      transition: height 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, margin 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fly-ghost {
+      position: fixed;
+      z-index: 50;
+      margin: 0;
+      pointer-events: none;
+      overflow: hidden;
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      transform-origin: center top;
+      transition:
+        left 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.5s ease,
+        border-radius 0.5s ease,
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fly-ghost .story-tools { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .hidden-tray,
+      .story-block,
+      .story-block.is-collapsing,
+      .fly-ghost,
+      .email { transition: none !important; }
     }
 
     .story-img { width: 100%; }
@@ -590,15 +662,19 @@
       .p-logo { width: 134px; margin-top: 32px !important; }
     }
     @media (max-width: 760px) {
+      .chrome {
+        top: 20px;
+        max-width: calc(100vw - 14px);
+      }
       .topbar {
-        top: 10px;
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
         max-width: calc(100vw - 14px);
         padding: 3px;
         gap: 1px;
         opacity: 0.95;
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 18px;
+        row-gap: 2px;
       }
       .topbar button { font-size: 11px; padding: 6px 7px; }
       .topbar .width-group, .topbar .width-sep { display: none; }
@@ -609,6 +685,7 @@
   </style>
 </head>
 <body>
+  <div class="chrome">
   <div class="topbar" role="toolbar" aria-label="Управление сборкой писем">
     <button type="button" data-lang="ru" aria-pressed="true">RU</button>
     <button type="button" data-lang="en" aria-pressed="false">EN</button>
@@ -618,8 +695,18 @@
     <button type="button" data-occasion="just-ny" aria-pressed="false">Только НГ</button>
     <span class="sep width-sep" aria-hidden="true"></span>
     <span class="width-group" aria-label="Ширина предпросмотра">
-      <button type="button" data-viewport="desktop" aria-pressed="true" title="Ширина письма 680 px">680</button>
-      <button type="button" data-viewport="mobile" aria-pressed="false" title="Мобильный вид 375 px">375</button>
+      <button type="button" data-viewport="desktop" aria-pressed="true" aria-label="Десктопный вид, 680 px" title="Десктопный вид, 680 px">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="1.75" y="2.5" width="12.5" height="8.25" rx="1.2"/>
+          <path d="M6 13.25h4M8 10.75v2.5"/>
+        </svg>
+      </button>
+      <button type="button" data-viewport="mobile" aria-pressed="false" aria-label="Мобильный вид, 375 px" title="Мобильный вид, 375 px">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4.6" y="1.6" width="6.8" height="12.8" rx="1.5"/>
+          <path d="M7.15 12.55h1.7"/>
+        </svg>
+      </button>
     </span>
     <span class="sep" aria-hidden="true"></span>
     <button type="button" id="btn-export" class="icon-btn" title="Выгрузка Email HTML, .html, .eml и ссылки">
@@ -630,10 +717,14 @@
     </button>
     <button type="button" id="btn-reset" class="icon-btn" title="Сбросить настройки" aria-label="Сбросить настройки">
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M3 8a5 5 0 1 0 1.46-3.54L3 6"/>
-        <path d="M3 2.5V6h3.5"/>
+        <path d="M3.25 3.25v9.5"/>
+        <path d="M12.75 8H5.4"/>
+        <path d="M8.15 5.15 5.3 8l2.85 2.85"/>
       </svg>
+      <span>Сброс</span>
     </button>
+  </div>
+  <div class="hidden-tray is-away" id="hidden-tray" role="region" aria-label="Скрытые страны" aria-hidden="true"></div>
   </div>
 
   <main class="email" id="email-sheet"></main>
@@ -657,18 +748,9 @@
 
         <div class="export-opts">
           <label class="toggle-line">
-            <input type="checkbox" id="bridge-toggle">
-            <span>Показывать фразу-мост под обложкой</span>
-          </label>
-          <label class="toggle-line">
             <input type="checkbox" id="view-in-browser-toggle">
             <span>Добавить ссылку «Открыть в браузере» вверху письма</span>
           </label>
-          <div class="field">
-            <label for="base-url">Base URL для картинок (необязательно)</label>
-            <input type="text" id="base-url" placeholder="Определяется автоматически из адреса сайта">
-            <span class="modal-hint" id="resolved-url-hint"></span>
-          </div>
           <div class="field">
             <label for="greeting-input">Персональное обращение сверху</label>
             <input type="text" id="greeting-input" placeholder="Например: Дорогие коллеги!">
@@ -756,8 +838,6 @@
       }
 
       function resolvePublicBaseUrl() {
-        const manual = (state.baseUrl || '').trim().replace(/\/+$/, '');
-        if (manual) return manual;
         const cfg = window.IWAY_CARD_CONFIG && typeof window.IWAY_CARD_CONFIG.publicBaseUrl === 'string'
           ? window.IWAY_CARD_CONFIG.publicBaseUrl.trim().replace(/\/+$/, '')
           : '';
@@ -776,11 +856,9 @@
           hidden: [],
           subjectIdx: 0,
           greeting: '',
-          showBridge: true,
           showViewInBrowser: false,
           bridgeIdx: 0,
           wishIdx: 0,
-          baseUrl: '',
           viewport: 'desktop',
         };
       }
@@ -802,7 +880,7 @@
           if (Array.isArray(s.hidden)) {
             base.hidden = s.hidden.filter(x => validIds.includes(x));
           }
-          for (const k of ['subjectIdx', 'greeting', 'showBridge', 'showViewInBrowser', 'bridgeIdx', 'wishIdx', 'baseUrl', 'viewport']) {
+          for (const k of ['subjectIdx', 'greeting', 'showViewInBrowser', 'bridgeIdx', 'wishIdx', 'viewport']) {
             if (s[k] !== undefined) base[k] = s[k];
           }
           return base;
@@ -818,7 +896,7 @@
       const safeIdx = (idx, len) => (len > 0 ? ((Number(idx) || 0) % len + len) % len : 0);
       const curSubjects = () => curLocale().subjects[state.occasion];
       const curSubject = () => typo(curSubjects()[safeIdx(state.subjectIdx, curSubjects().length)].text, state.locale);
-      const curBridge = () => (state.showBridge && activeStories().length > 0)
+      const curBridge = () => (activeStories().length > 0)
         ? typo(formatBridge(curLocale().bridges[safeIdx(state.bridgeIdx, curLocale().bridges.length)].template, activeStories().length, state.locale), state.locale)
         : '';
       const curWish = () => typo(curLocale().wishes[safeIdx(state.wishIdx, curLocale().wishes.length)].text, state.locale);
@@ -870,11 +948,194 @@
         });
       }
 
+      let motionBusy = false;
+      const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const waitMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      function captureStoryRects() {
+        const map = {};
+        for (const node of document.querySelectorAll('.story-block[data-story]')) {
+          map[node.dataset.story] = node.getBoundingClientRect();
+        }
+        return map;
+      }
+
+      function playStoryFlip(prev) {
+        if (reduceMotion() || !prev) return;
+        for (const node of document.querySelectorAll('.story-block[data-story]')) {
+          const before = prev[node.dataset.story];
+          if (!before) continue;
+          const after = node.getBoundingClientRect();
+          const dy = before.top - after.top;
+          if (Math.abs(dy) < 0.5) continue;
+          node.style.transition = 'none';
+          node.style.transform = `translateY(${dy}px)`;
+          node.getBoundingClientRect();
+          node.style.transition = '';
+          node.style.transform = '';
+        }
+      }
+
+      function makeFlyGhost(source, rect) {
+        const ghost = source.cloneNode(true);
+        ghost.classList.add('fly-ghost');
+        ghost.removeAttribute('data-story');
+        ghost.querySelectorAll('button').forEach((btn) => { btn.disabled = true; });
+        ghost.style.left = `${rect.left}px`;
+        ghost.style.top = `${rect.top}px`;
+        ghost.style.width = `${rect.width}px`;
+        ghost.style.height = `${rect.height}px`;
+        document.body.appendChild(ghost);
+        return ghost;
+      }
+
+      function flyGhostTo(ghost, target, fadeOut) {
+        ghost.style.left = `${target.left}px`;
+        ghost.style.top = `${target.top}px`;
+        ghost.style.width = `${Math.max(target.width, 42)}px`;
+        ghost.style.height = `${Math.max(target.height, 30)}px`;
+        ghost.style.borderRadius = '999px';
+        ghost.style.transform = 'scale(0.92)';
+        if (fadeOut) ghost.style.opacity = '0';
+      }
+
+      function storiesGap() {
+        const wrap = document.querySelector('.stories');
+        if (!wrap) return 72;
+        const gap = parseFloat(getComputedStyle(wrap).rowGap || getComputedStyle(wrap).gap);
+        return Number.isFinite(gap) ? gap : 72;
+      }
+
+      async function hideStory(id) {
+        if (motionBusy) return;
+        const block = document.querySelector(`.story-block[data-story="${id}"]`);
+        if (!block || reduceMotion()) {
+          if (!state.hidden.includes(id)) state.hidden.push(id);
+          save();
+          render();
+          return;
+        }
+        motionBusy = true;
+        const rect = block.getBoundingClientRect();
+        const ghost = makeFlyGhost(block, rect);
+        block.classList.add('is-collapsing');
+        block.style.height = `${rect.height}px`;
+        block.getBoundingClientRect();
+        block.style.height = '0px';
+        block.style.opacity = '0';
+        block.style.marginBottom = `-${storiesGap()}px`;
+        if (!state.hidden.includes(id)) state.hidden.push(id);
+        save();
+        renderHiddenTray();
+        syncChromeSpace();
+        const chip = document.querySelector(`#hidden-tray [data-story="${id}"]`) || document.getElementById('hidden-tray');
+        requestAnimationFrame(() => flyGhostTo(ghost, chip.getBoundingClientRect(), true));
+        await waitMs(520);
+        ghost.remove();
+        const prev = captureStoryRects();
+        render();
+        playStoryFlip(prev);
+        motionBusy = false;
+      }
+
+      async function restoreStory(id) {
+        if (motionBusy) return;
+        const chip = document.querySelector(`#hidden-tray [data-story="${id}"]`);
+        const chipRect = chip ? chip.getBoundingClientRect() : null;
+        if (reduceMotion() || !chipRect) {
+          state.hidden = state.hidden.filter(x => x !== id);
+          save();
+          render();
+          return;
+        }
+        motionBusy = true;
+        const prev = captureStoryRects();
+        state.hidden = state.hidden.filter(x => x !== id);
+        save();
+        render();
+        playStoryFlip(prev);
+        const block = document.querySelector(`.story-block[data-story="${id}"]`);
+        if (block) {
+          const after = block.getBoundingClientRect();
+          const ghost = makeFlyGhost(block, chipRect);
+          ghost.style.opacity = '0.18';
+          ghost.style.borderRadius = '999px';
+          ghost.style.transform = 'scale(0.92)';
+          block.style.opacity = '0';
+          requestAnimationFrame(() => {
+            ghost.style.left = `${after.left}px`;
+            ghost.style.top = `${after.top}px`;
+            ghost.style.width = `${after.width}px`;
+            ghost.style.height = `${after.height}px`;
+            ghost.style.opacity = '1';
+            ghost.style.borderRadius = '14px';
+            ghost.style.transform = 'none';
+            block.style.transition = 'opacity 0.28s ease';
+            block.style.opacity = '1';
+          });
+          await waitMs(520);
+          ghost.remove();
+          block.style.transition = '';
+          block.style.opacity = '';
+        }
+        motionBusy = false;
+      }
+
+      async function restoreAllStories() {
+        if (motionBusy) return;
+        if (reduceMotion()) {
+          state.hidden = [];
+          save();
+          render();
+          return;
+        }
+        motionBusy = true;
+        const trayRect = document.getElementById('hidden-tray').getBoundingClientRect();
+        const returning = [...state.hidden];
+        const prev = captureStoryRects();
+        state.hidden = [];
+        save();
+        render();
+        playStoryFlip(prev);
+        const ghosts = [];
+        for (const id of returning) {
+          const block = document.querySelector(`.story-block[data-story="${id}"]`);
+          if (!block) continue;
+          const after = block.getBoundingClientRect();
+          const ghost = makeFlyGhost(block, trayRect);
+          ghost.style.opacity = '0.18';
+          ghost.style.borderRadius = '999px';
+          block.style.opacity = '0';
+          ghosts.push({ ghost, block, after });
+        }
+        requestAnimationFrame(() => {
+          for (const item of ghosts) {
+            item.ghost.style.left = `${item.after.left}px`;
+            item.ghost.style.top = `${item.after.top}px`;
+            item.ghost.style.width = `${item.after.width}px`;
+            item.ghost.style.height = `${item.after.height}px`;
+            item.ghost.style.opacity = '1';
+            item.ghost.style.borderRadius = '14px';
+            item.block.style.transition = 'opacity 0.28s ease';
+            item.block.style.opacity = '1';
+          }
+        });
+        await waitMs(520);
+        for (const item of ghosts) {
+          item.ghost.remove();
+          item.block.style.transition = '';
+          item.block.style.opacity = '';
+        }
+        motionBusy = false;
+      }
+
       function moveActiveStory(id, dir) {
+        if (motionBusy) return;
         const act = activeStories();
         const pos = act.indexOf(id);
         const nPos = pos + dir;
         if (pos === -1 || nPos < 0 || nPos >= act.length) return;
+        const prev = captureStoryRects();
         const i = state.order.indexOf(id);
         const j = state.order.indexOf(act[nPos]);
         const arr = [...state.order];
@@ -882,6 +1143,7 @@
         state.order = arr;
         save();
         render();
+        playStoryFlip(prev);
       }
 
       function buildEmailHtml(urlResolver) {
@@ -942,7 +1204,7 @@
         const greetingText = state.greeting.trim();
         const greetingBlock = greetingText ? `
             <tr>
-              <td align="center" bgcolor="#ffffff" style="padding:0 36px 18px 36px;background-color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;color:#222222;">
+              <td align="center" bgcolor="#ffffff" style="padding:0 36px 40px 36px;background-color:#ffffff;font-family:Georgia,'Times New Roman',serif;font-size:16px;line-height:1.5;color:#222222;">
                 ${esc(typo(greetingText, state.locale))}
               </td>
             </tr>` : '';
@@ -1047,7 +1309,7 @@
         sheet.appendChild(el('img', { class: 'p-cover', src: previewAsset(DATA.assets.cover), alt: l.coverAlt }));
 
         const act = activeStories();
-        if (state.showBridge && act.length > 0) {
+        if (act.length > 0) {
           const bList = l.bridges;
           const bIdx = safeIdx(state.bridgeIdx, bList.length);
           sheet.appendChild(el('div', { class: 'slot slot-bridge', 'data-slot': 'bridge' },
@@ -1060,7 +1322,7 @@
 
         const storiesWrap = el('div', { class: 'stories' });
         if (act.length === 0) {
-          storiesWrap.appendChild(el('div', { class: 'stories-empty' }, 'Все истории скрыты. Верните нужные блоки кнопками ниже.'));
+          storiesWrap.appendChild(el('div', { class: 'stories-empty' }, 'Все истории скрыты. Верните нужные блоки в плашке под шапкой.'));
         } else {
           act.forEach((id, pos) => {
             const st = l.stories[id];
@@ -1073,11 +1335,7 @@
               type: 'button',
               class: 'hide-btn',
               title: 'Скрыть блок',
-              onclick: () => {
-                if (!state.hidden.includes(id)) state.hidden.push(id);
-                save();
-                render();
-              },
+              onclick: () => hideStory(id),
             }, 'Скрыть');
 
             storiesWrap.appendChild(el('section', { class: 'story-block', 'data-story': id },
@@ -1095,31 +1353,6 @@
           });
         }
         sheet.appendChild(storiesWrap);
-
-        const hiddenIds = state.order.filter(id => state.hidden.includes(id));
-        if (hiddenIds.length > 0) {
-          sheet.appendChild(el('div', { class: 'hidden-tray', id: 'hidden-tray' },
-            el('span', {}, 'Скрыты:'),
-            ...hiddenIds.map(id => el('button', {
-              type: 'button',
-              title: 'Вернуть блок',
-              onclick: () => {
-                state.hidden = state.hidden.filter(x => x !== id);
-                save();
-                render();
-              },
-            }, `+ ${DATA.catalog.flags[id] || ''} ${l.stories[id].place}`.trim())),
-            el('button', {
-              type: 'button',
-              class: 'restore-all',
-              onclick: () => {
-                state.hidden = [];
-                save();
-                render();
-              },
-            }, 'Показать все'),
-          ));
-        }
 
         const wList = l.wishes;
         const wIdx = safeIdx(state.wishIdx, wList.length);
@@ -1140,16 +1373,6 @@
         sheet.appendChild(el('img', { class: 'p-logo', src: previewAsset(DATA.assets.logo), alt: l.logoAlt }));
       }
 
-      function updateResolvedUrlHint() {
-        const hint = document.getElementById('resolved-url-hint');
-        const resolved = resolvePublicBaseUrl();
-        if (resolved) {
-          hint.innerHTML = `Активный адрес картинок: <code>${esc(resolved)}/</code>`;
-        } else {
-          hint.innerHTML = 'Локальный режим (<code>file://</code>): в HTML будут относительные пути <code>assets/…</code>.';
-        }
-      }
-
       function renderExportModal() {
         const act = activeStories();
         const total = state.order.length;
@@ -1157,11 +1380,8 @@
         const occLabel = state.occasion === 'just-ny' ? 'Только НГ' : 'С Рождеством';
         document.getElementById('export-summary').innerHTML =
           `Язык: <strong>${esc(state.locale.toUpperCase())}</strong> · Режим: <strong>${esc(occLabel)}</strong> · историй: <strong>${countStr}</strong><br>Тема: «${esc(curSubject())}»`;
-        document.getElementById('bridge-toggle').checked = state.showBridge;
         document.getElementById('view-in-browser-toggle').checked = state.showViewInBrowser;
-        document.getElementById('base-url').value = state.baseUrl;
         document.getElementById('greeting-input').value = state.greeting;
-        updateResolvedUrlHint();
 
         const grid = document.getElementById('web-links-grid');
         grid.innerHTML = '';
@@ -1174,10 +1394,56 @@
         }
       }
 
+      function renderHiddenTray() {
+        const tray = document.getElementById('hidden-tray');
+        const l = curLocale();
+        const hiddenIds = state.order.filter(id => state.hidden.includes(id));
+        tray.replaceChildren();
+        if (hiddenIds.length === 0) {
+          tray.classList.remove('is-visible');
+          tray.setAttribute('aria-hidden', 'true');
+          const hideTray = () => {
+            if (!tray.classList.contains('is-visible')) tray.classList.add('is-away');
+            syncChromeSpace();
+          };
+          if (reduceMotion()) hideTray();
+          else setTimeout(hideTray, 280);
+          return;
+        }
+        tray.classList.remove('is-away');
+        tray.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(() => tray.classList.add('is-visible'));
+        for (const id of hiddenIds) {
+          tray.appendChild(el('button', {
+            type: 'button',
+            'data-story': id,
+            title: 'Вернуть блок',
+            onclick: () => restoreStory(id),
+          }, `+ ${DATA.catalog.flags[id] || ''} ${l.stories[id].place}`.trim()));
+        }
+        if (hiddenIds.length >= 2) {
+          tray.appendChild(el('button', {
+            type: 'button',
+            class: 'restore-all',
+            onclick: () => restoreAllStories(),
+          }, 'Показать все'));
+        }
+      }
+
+      function syncChromeSpace() {
+        const chrome = document.querySelector('.chrome');
+        const sheet = document.getElementById('email-sheet');
+        if (!chrome || !sheet) return;
+        const gap = 28;
+        sheet.style.paddingTop = `${Math.ceil(chrome.getBoundingClientRect().bottom + gap)}px`;
+      }
+
       function render() {
         document.documentElement.lang = curLocale().htmlLang || 'ru';
         renderTopbar();
+        renderHiddenTray();
         renderSheet();
+        syncChromeSpace();
       }
 
       function downloadFile(content, filename, mime) {
@@ -1243,10 +1509,9 @@
       exportModal.addEventListener('click', (e) => { if (e.target === exportModal) exportModal.classList.remove('open'); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') exportModal.classList.remove('open'); });
 
-      document.getElementById('bridge-toggle').addEventListener('change', (e) => { state.showBridge = e.target.checked; save(); render(); });
       document.getElementById('view-in-browser-toggle').addEventListener('change', (e) => { state.showViewInBrowser = e.target.checked; save(); });
-      document.getElementById('base-url').addEventListener('input', (e) => { state.baseUrl = e.target.value; save(); updateResolvedUrlHint(); });
       document.getElementById('greeting-input').addEventListener('input', (e) => { state.greeting = e.target.value; save(); renderSheet(); });
+      window.addEventListener('resize', syncChromeSpace);
 
       const outStem = () => `iway-2027-${state.locale}-${state.occasion}`;
 
@@ -1275,7 +1540,7 @@
           ...(closeRel ? [closeRel] : []),
           DATA.assets.logo,
         ];
-        if (!state.baseUrl.trim() && canFetch) {
+        if (canFetch) {
           try {
             const cidMap = {}, parts = [];
             for (const rel of [...new Set(usedRels)]) {
